@@ -389,6 +389,8 @@ main:has(.choosing) { max-width: 440px; }
 .recap { margin-bottom: 28px; }
 dialog { width: min(440px, calc(100% - 32px)); }
 dialog::backdrop { background: #0c261dc4; }
+/* A dialog heading may receive initial focus so reading starts at the top. */
+dialog :is(h1, h2, h3, h4, h5, h6)[autofocus]:focus { outline: none; }
 dialog p:not(.eyebrow) { margin: 14px 0; font-size: .92rem; }
 dialog button { margin-top: 6px; }
 .hand-rankings {
