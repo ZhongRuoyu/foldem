@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Ruff
+.ruff_cache/
+
+# pytest
+.pytest_cache/
+
+# Cloudflare Workers
+node_modules/
+.wrangler/
+.venv-workers/
+python_modules/
+
+# Environment variables
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

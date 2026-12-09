@@ -1,0 +1,87 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      cache:
+        type: boolean
+    outputs:
+      version:
+        value: ${{ jobs.build.outputs.version }}
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash -euxo pipefail {0}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: ${{ inputs.cache }}
+      - name: Determine version
+        id: version
+        run: |
+          version="$(uv version --short)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Run build
+        run: |
+          uv build --sdist --wheel --no-create-gitignore
+      - name: Upload artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: foldem-${{ steps.version.outputs.version }}
+          path: dist/*
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.15"
+    name: Test build (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: ${{ inputs.cache }}
+      - name: Run tests with sdist
+        run: |
+          sdist="$(find dist -name '*.tar.gz' -print -quit)"
+          uv run --isolated --no-project --with "$sdist" \
+            --with httpx2 --with pytest pytest
+      - name: Run tests with wheel
+        run: |
+          wheel="$(find dist -name '*.whl' -print -quit)"
+          uv run --isolated --no-project --with "$wheel" \
+            --with httpx2 --with pytest pytest

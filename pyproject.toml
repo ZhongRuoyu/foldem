@@ -1,0 +1,97 @@
+[project]
+name = "foldem"
+version = "0.1.0"
+authors = [{ name = "Ruoyu Zhong", email = "zhongruoyu@outlook.com" }]
+description = "Multiplayer Texas Hold'em tables with play chips."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = [
+  "Texas hold'em",
+  "holdem",
+  "poker",
+  "card game",
+  "multiplayer",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Games/Entertainment",
+  "Topic :: Games/Entertainment :: Board Games",
+]
+dependencies = [
+  "starlette>=1.10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ZhongRuoyu/foldem"
+Repository = "https://github.com/ZhongRuoyu/foldem.git"
+
+[dependency-groups]
+dev = [
+  { include-group = "lint" },
+  { include-group = "test" },
+  { include-group = "workers" },
+]
+lint = [
+  "ruff>=0.17.6",
+  "ty>=1.0.0",
+]
+test = [
+  "httpx2>=2.17.0",
+  "pytest>=9.2.0",
+]
+workers = [
+  "workers-py>=1.17.9",
+  "workers-runtime-sdk>=1.9.7",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+exclude-newer = "P7D"
+
+[tool.ruff]
+line-length = 80
+indent-width = 2
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  # flake8-commas: missing-trailing-comma
+  # conflicts with the formatter
+  "COM812",
+  # pydocstyle
+  "D",
+  # flake8-print
+  "T20",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  # assert
+  "S101",
+]
+
+[[tool.ty.overrides]]
+include = ["src/worker.py"]
+# Pyodide provides js and pyodide.ffi, and the Wrangler build bundles workers.
+analysis.allowed-unresolved-imports = ["js", "pyodide.ffi", "workers"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103d32">
+  <title>Texas Hold'em | Foldem</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#164c3a"/>
+          <path d="m10 11 11-3 4 16-11 3z" fill="none" stroke="#d5d9ba"/>
+          <rect x="15" y="10" width="12" height="17" rx="2" fill="#faf8eb"/>
+          <path d="m21 14 3 4.5-3 4.5-3-4.5z" fill="#164c3a"/>
+        </svg>
+        Foldem
+      </div>
+      <button id="guide-open" class="quiet" type="button">
+        <span class="help-icon" aria-hidden="true">?</span> How to play
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Texas Hold'em</h1>
+      <p class="subtitle">No-limit poker with play chips. Pull up a seat.</p>
+    </div>
+    <div id="layout" class="layout choosing">
+      <section id="table-panel" class="table-panel"
+        aria-labelledby="table-heading" hidden>
+        <header class="table-heading">
+          <div class="table-id">
+            <h2 id="table-heading" tabindex="-1"><span class="dot"></span>
+              Table code <strong id="table-code"></strong>
+            </h2>
+            <button type="button" id="copy-code" aria-live="polite">
+              Copy code
+            </button>
+          </div>
+          <span id="occupied">0 / 6 seats</span>
+        </header>
+        <div class="arena">
+          <div class="felt"></div>
+          <div id="far-seats" class="seat-row"></div>
+          <div class="board-center">
+            <span class="pot">
+              <span class="chip" aria-hidden="true"></span>
+              Pot <strong id="pot">0</strong>
+            </span>
+            <div id="board" class="board" aria-label="Community cards"></div>
+            <p id="stage" class="stage">Waiting for players</p>
+          </div>
+          <div id="near-seats" class="seat-row"></div>
+        </div>
+        <div id="departed-hands" aria-live="polite"></div>
+        <footer class="table-foot">
+          <span id="hand">Table open</span>
+          <p id="last-action" role="status"></p>
+          <span><span class="chip small-chip"></span> 5 / 10 blinds</span>
+        </footer>
+      </section>
+
+      <aside class="panel" aria-labelledby="panel-title">
+        <p class="eyebrow" id="panel-eyebrow">FOLDEM LOBBY</p>
+        <h2 id="panel-title" tabindex="-1">Choose a table</h2>
+        <div id="entry">
+          <p class="muted">Create a table to get a code to share with friends.
+          </p>
+          <button type="button" id="create-table" class="primary">
+            Create a new table
+          </button>
+          <p class="divider">or join an existing table</p>
+          <form id="table-form">
+            <label for="code">Table code</label>
+            <div class="code-entry">
+              <input id="code" name="code" type="text" inputmode="numeric"
+                placeholder="8-digit code" pattern="[1-9][0-9]{7}" maxlength="8"
+                title="Enter an 8-digit table code starting with 1 to 9"
+                required autocomplete="off">
+              <button type="submit" id="open-table">Join table</button>
+            </div>
+          </form>
+        </div>
+        <div id="lobby" hidden>
+          <p id="join-hint" class="muted" role="status"></p>
+          <form id="join-form">
+            <label for="nickname">Nickname</label>
+            <input id="nickname" name="nickname" placeholder="Your nickname"
+              maxlength="20" required autocomplete="off">
+            <button type="submit" class="primary" id="join" disabled>
+              Take a seat <span aria-hidden="true">&rarr;</span>
+            </button>
+          </form>
+          <div class="table-facts">
+            <div><span>Starting stack</span><strong>1,000 chips</strong></div>
+            <div><span>Table size</span><strong>2 to 6 players</strong></div>
+          </div>
+        </div>
+        <button id="back" class="quiet leave" type="button" hidden>
+          Back to lobby
+        </button>
+        <div id="member" hidden>
+          <div class="seat-fact"><span>Your stack</span>
+            <strong id="stack"></strong></div>
+          <div id="pocket" class="pocket" aria-label="Your hole cards"></div>
+          <p class="seat-fact" id="hand-type-row" role="status" hidden>
+            <span>Your hand</span><strong id="hand-type"></strong>
+          </p>
+          <p id="notice" class="notice" role="status"></p>
+          <div class="seat-actions">
+            <button data-move="show" type="button" hidden>Show my cards</button>
+            <button id="ready" class="primary" type="button" hidden>
+              Ready <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+          <div id="moves" hidden>
+            <div class="move-row">
+              <button data-move="check" class="primary">Check</button>
+              <button data-move="call" class="primary">Call</button>
+              <button data-move="fold">Fold</button>
+            </div>
+            <form id="raise-form" hidden>
+              <label for="amount" id="amount-label">Raise to</label>
+              <input id="amount-slider" type="range" step="10"
+                aria-labelledby="amount-label">
+              <div class="slider-limits" aria-hidden="true">
+                <span id="amount-min"></span><span id="amount-max"></span>
+              </div>
+              <div class="move-row">
+                <input id="amount" type="number" required step="1">
+                <button type="submit">Raise</button>
+              </div>
+            </form>
+            <button data-move="all_in" class="quiet all-in">Go all-in</button>
+          </div>
+          <button id="leave" class="quiet leave" type="button">
+            Leave table
+          </button>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <noscript>Enable JavaScript to play at this table.</noscript>
+      </aside>
+    </div>
+    <p id="recap" class="recap" hidden></p>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <p class="eyebrow">TABLE GUIDE</p>
+    <h2 id="guide-title" tabindex="-1" autofocus>How to play</h2>
+    <p>Create a table and share its code, or enter a code to join.
+      Take a seat with 1,000 play chips and select Ready before each hand.
+      A new player seated between the button and the small blind waits
+      one hand before joining the deal.</p>
+    <p>You get two private cards.
+      The blinds are 5 and 10 chips.
+      Players bet before any shared cards appear, then after the flop
+      (three cards), the turn (one more), and the river (the last card).</p>
+    <p>Check to pass when you owe nothing, or bet to start the action.
+      Facing a bet, call to match it, raise to a higher total, or fold to
+      give up your hand.</p>
+    <p>Going all-in commits your remaining chips.
+      Players who bet more compete for the extra chips in side pots.
+      Each side pot goes to the best remaining hand among the players
+      who contributed to it.</p>
+    <p>Leaving gives up your seat and chips immediately.
+      If your hand is live, the game checks for you on your turn or folds
+      if you owe chips.
+      An all-in hand stays live.
+      The table lists players who left with live hands and how much they
+      committed.
+      Their cards stay private while betting continues.</p>
+    <p>If everyone else folds, you win.
+      At showdown, the best five-card hand wins.
+      You can use both, one, or neither of your private cards.
+      Tied hands split the pot.</p>
+    <details class="hand-rankings">
+      <summary>Hand rankings</summary>
+      <p>The hands are listed from strongest to weakest.</p>
+      <ol>
+        <li data-cards="Ts Js Qs Ks As"><strong>Royal flush.</strong>
+          10-J-Q-K-A, all in one suit.</li>
+        <li data-cards="4c 5c 6c 7c 8c"><strong>Straight flush.</strong>
+          Five consecutive ranks in one suit.</li>
+        <li data-cards="Qs Qh Qc Qd 7s"><strong>Four of a kind.</strong>
+          Four cards of one rank.</li>
+        <li data-cards="8c 8h 8s 4d 4c"><strong>Full house.</strong>
+          Three cards of one rank and a pair of another.</li>
+        <li data-cards="Ah Jh 8h 5h 2h"><strong>Flush.</strong>
+          Five cards in one suit.</li>
+        <li data-cards="6d 7c 8h 9s Td"><strong>Straight.</strong>
+          Five consecutive ranks.
+          An ace can be high in 10-J-Q-K-A or low in A-2-3-4-5.</li>
+        <li data-cards="9s 9h 9c Kd 4s"><strong>Three of a kind.</strong>
+          Three cards of one rank.</li>
+        <li data-cards="As Ah 6c 6d 3s"><strong>Two pair.</strong>
+          Two pairs of different ranks.</li>
+        <li data-cards="Js Jd Ac 8h 3c"><strong>One pair.</strong>
+          Two cards of one rank.</li>
+        <li data-cards="As Jd 8c 5h 2s"><strong>High card.</strong>
+          The highest card leads when no other combination applies.</li>
+      </ol>
+      <p>For matching combinations, compare ranks, then any remaining
+        cards (kickers) from highest to lowest.
+        Suits never break a tie.</p>
+    </details>
+    <form method="dialog"><button class="primary">Got it</button></form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,31 @@
+name = "foldem"
+main = "src/worker.py"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["python_workers"]
+
+[observability]
+enabled = true
+
+[placement]
+mode = "smart"
+
+[assets]
+directory = "./src/foldem/static"
+binding = "ASSETS"
+run_worker_first = ["/api", "/api/*"]
+
+[[durable_objects.bindings]]
+name = "DIRECTORY"
+class_name = "TableDirectory"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "PokerRoom"
+
+[exports.TableDirectory]
+type = "durable-object"
+storage = "sqlite"
+
+[exports.PokerRoom]
+type = "durable-object"
+storage = "sqlite"
