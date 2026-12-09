@@ -33,26 +33,26 @@
         <header class="table-heading">
           <div class="table-id">
             <h2 id="table-heading" tabindex="-1"><span class="dot"></span>
-              Table code <strong id="table-code"></strong>
+              <span class="table-label">Table code</span>
+              <strong id="table-code"></strong>
             </h2>
             <button type="button" id="copy-code" aria-live="polite">
               Copy code
             </button>
           </div>
-          <span id="occupied">0 / 6 seats</span>
+          <span id="occupied"></span>
         </header>
-        <div class="arena">
-          <div class="felt"></div>
-          <div id="far-seats" class="seat-row"></div>
-          <div class="board-center">
+        <div id="arena" class="arena">
+          <div id="board-center" class="board-center">
             <span class="pot">
               <span class="chip" aria-hidden="true"></span>
               Pot <strong id="pot">0</strong>
             </span>
-            <div id="board" class="board" aria-label="Community cards"></div>
+            <div id="board" class="board" role="group"
+              aria-label="Community cards"></div>
             <p id="stage" class="stage">Waiting for players</p>
           </div>
-          <div id="near-seats" class="seat-row"></div>
+          <div id="seats"></div>
         </div>
         <div id="departed-hands" aria-live="polite"></div>
         <footer class="table-foot">
@@ -63,84 +63,109 @@
       </section>
 
       <aside class="panel" aria-labelledby="panel-title">
-        <p class="eyebrow" id="panel-eyebrow">FOLDEM LOBBY</p>
-        <h2 id="panel-title" tabindex="-1">Choose a table</h2>
-        <div id="entry">
-          <p class="muted">Create a table to get a code to share with friends.
-          </p>
-          <button type="button" id="create-table" class="primary">
-            Create a new table
-          </button>
-          <p class="divider">or join an existing table</p>
-          <form id="table-form">
-            <label for="code">Table code</label>
-            <div class="code-entry">
-              <input id="code" name="code" type="text" inputmode="numeric"
-                placeholder="8-digit code" pattern="[1-9][0-9]{7}" maxlength="8"
-                title="Enter an 8-digit table code starting with 1 to 9"
-                required autocomplete="off">
-              <button type="submit" id="open-table">Join table</button>
-            </div>
-          </form>
-        </div>
-        <div id="lobby" hidden>
-          <p id="join-hint" class="muted" role="status"></p>
-          <form id="join-form">
-            <label for="nickname">Nickname</label>
-            <input id="nickname" name="nickname" placeholder="Your nickname"
-              maxlength="20" required autocomplete="off">
-            <button type="submit" class="primary" id="join" disabled>
-              Take a seat <span aria-hidden="true">&rarr;</span>
+        <div class="panel-content">
+          <p class="eyebrow" id="panel-eyebrow">Foldem Lobby</p>
+          <h2 id="panel-title" tabindex="-1">Choose a table</h2>
+          <div id="entry">
+            <p class="muted">Create a table to get a code to share with friends.
+            </p>
+            <button type="button" id="create-table" class="primary">
+              Create a new table
             </button>
-          </form>
-          <div class="table-facts">
-            <div><span>Starting stack</span><strong>1,000 chips</strong></div>
-            <div><span>Table size</span><strong>2 to 6 players</strong></div>
-          </div>
-        </div>
-        <button id="back" class="quiet leave" type="button" hidden>
-          Back to lobby
-        </button>
-        <div id="member" hidden>
-          <div class="seat-fact"><span>Your stack</span>
-            <strong id="stack"></strong></div>
-          <div id="pocket" class="pocket" aria-label="Your hole cards"></div>
-          <p class="seat-fact" id="hand-type-row" role="status" hidden>
-            <span>Your hand</span><strong id="hand-type"></strong>
-          </p>
-          <p id="notice" class="notice" role="status"></p>
-          <div class="seat-actions">
-            <button data-move="show" type="button" hidden>Show my cards</button>
-            <button id="ready" class="primary" type="button" hidden>
-              Ready <span aria-hidden="true">&rarr;</span>
-            </button>
-          </div>
-          <div id="moves" hidden>
-            <div class="move-row">
-              <button data-move="check" class="primary">Check</button>
-              <button data-move="call" class="primary">Call</button>
-              <button data-move="fold">Fold</button>
-            </div>
-            <form id="raise-form" hidden>
-              <label for="amount" id="amount-label">Raise to</label>
-              <input id="amount-slider" type="range" step="10"
-                aria-labelledby="amount-label">
-              <div class="slider-limits" aria-hidden="true">
-                <span id="amount-min"></span><span id="amount-max"></span>
-              </div>
-              <div class="move-row">
-                <input id="amount" type="number" required step="1">
-                <button type="submit">Raise</button>
+            <p class="divider">or join an existing table</p>
+            <form id="table-form">
+              <label for="code">Table code</label>
+              <div class="code-entry">
+                <input id="code" name="code" type="text" inputmode="numeric"
+                  placeholder="8-digit code" pattern="[1-9][0-9]{7}"
+                  maxlength="8"
+                  title="Enter an 8-digit table code starting with 1 to 9"
+                  required autocomplete="off">
+                <button type="submit" id="open-table">Join table</button>
               </div>
             </form>
-            <button data-move="all_in" class="quiet all-in">Go all-in</button>
+          </div>
+          <div id="lobby" hidden>
+            <p id="join-hint" class="muted" role="status"></p>
+            <form id="join-form">
+              <label for="nickname">Nickname</label>
+              <input id="nickname" name="nickname" placeholder="Your nickname"
+                maxlength="20" required autocomplete="off">
+              <button type="submit" class="primary" id="join" disabled>
+                Take a seat <span aria-hidden="true">&rarr;</span>
+              </button>
+            </form>
+            <div class="table-facts">
+              <div><span>Starting stack</span><strong>1,000 chips</strong></div>
+              <div><span>Table size</span><strong>2 to 6 players</strong></div>
+            </div>
+          </div>
+          <button id="back" class="quiet leave" type="button" hidden>
+            Back to lobby
+          </button>
+          <div id="member" hidden>
+            <div class="player-hand">
+              <div id="pocket" class="pocket" role="group"
+                aria-label="Your hole cards"></div>
+              <div class="hand-context">
+                <p id="notice" class="notice" role="status"></p>
+                <p id="hand-type" role="status" hidden></p>
+              </div>
+            </div>
+            <div class="seat-actions">
+              <button data-move="show" type="button" hidden>
+                Show my cards
+              </button>
+              <button id="ready" class="primary" type="button" hidden>
+                Ready <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+            <div id="moves" hidden>
+              <div class="move-row betting-actions">
+                <button data-move="fold" type="button">Fold</button>
+                <button data-move="check" class="primary" type="button">
+                  Check
+                </button>
+                <button data-move="call" class="primary" type="button">
+                  Call
+                </button>
+                <button id="raise-toggle" type="button" aria-expanded="false"
+                  aria-controls="raise-form" hidden>Raise</button>
+              </div>
+              <form id="raise-form" hidden>
+                <label for="amount" id="amount-label">Raise to</label>
+                <input id="amount-slider" type="range" step="10"
+                  aria-labelledby="amount-label">
+                <div class="slider-limits" aria-hidden="true">
+                  <span id="amount-min"></span><span id="amount-max"></span>
+                </div>
+                <div class="move-row">
+                  <input id="amount" type="number" required step="1">
+                  <button type="submit">Raise</button>
+                </div>
+              </form>
+              <button data-move="all_in" class="quiet all-in" type="button">
+                All-in
+              </button>
+            </div>
+          </div>
+          <p id="error" class="error" role="alert" hidden></p>
+          <noscript>Enable JavaScript to play at this table.</noscript>
+        </div>
+        <div id="player-details" class="player-details" hidden>
+          <p id="player-recap" class="recap" role="status" hidden></p>
+          <div class="seat-fact">
+            <span>Your stack</span>
+            <strong class="chip-amount">
+              <span class="chip small-chip" aria-hidden="true"></span>
+              <span id="stack"></span>
+              <span class="visually-hidden"> chips</span>
+            </strong>
           </div>
           <button id="leave" class="quiet leave" type="button">
             Leave table
           </button>
         </div>
-        <p id="error" class="error" role="alert" hidden></p>
-        <noscript>Enable JavaScript to play at this table.</noscript>
       </aside>
     </div>
     <p id="recap" class="recap" hidden></p>
