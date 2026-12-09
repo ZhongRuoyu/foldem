@@ -427,7 +427,7 @@ dialog button { margin-top: 6px; }
   .wrap { width: calc(100% - 28px); }
   .mast-inner { min-height: 58px; }
   .brand { font-size: 1.45rem; }
-  .brand svg { width: 31px; height: 31px; }
+  .brand img { width: 31px; height: 31px; }
   .intro { margin: 22px 0 17px; }
   .layout { grid-template-columns: 1fr; padding-bottom: 18px; }
   .arena { min-height: 284px; padding-block: 14px; }
