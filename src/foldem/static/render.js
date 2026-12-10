@@ -10,7 +10,7 @@ const raiseToggle = $("raise-toggle");
 const moves = $("moves");
 const allIn = moves.querySelector("[data-move=all_in]");
 const raiseButton = raiseForm.querySelector("button[type=submit]");
-const seatCount = 6;
+const legacySeatCount = 6;
 const minVisibleSeats = 2;
 const nums = new Intl.NumberFormat("en-US");
 const stages = {
@@ -185,6 +185,7 @@ function paintSeats(table) {
   const arena = $("arena");
   const boardCenter = $("board-center");
   const players = table?.players ?? [];
+  const seatCount = table?.seat_count ?? legacySeatCount;
   const bySeat = new Map(players.map((p) => [p.seat, p]));
   const near = players.find((p) => p.id === table.me) ?? players[0];
   const clockwise = Array.from({ length: seatCount }, (_, offset) =>
@@ -244,8 +245,10 @@ function setCopyFeedback(message = "") {
 }
 
 function paintJoin(table, busy, retryNickname) {
+  const seatCount = table?.seat_count ?? legacySeatCount;
   // The interrupted join may have claimed the last seat.
-  const full = !retryNickname && table?.players.length >= seatCount;
+  const full = !retryNickname && table &&
+    table.players.length >= seatCount;
   const retry = retryNickname && !busy;
   const hint = retry
     ? "Your join was interrupted. Retry to recover your seat."
@@ -256,6 +259,8 @@ function paintJoin(table, busy, retryNickname) {
   $("join").disabled = busy || !table || full;
   $("join").firstChild.textContent = retry ? "Retry join "
     : full ? "Table full " : "Take a seat ";
+  $("table-size").hidden = !table;
+  if (table) $("player-range").textContent = `2 to ${seatCount} players`;
 }
 
 /** Refresh the lobby or private controls for the latest table view. */

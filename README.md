@@ -1,6 +1,6 @@
 # Foldem
 
-A browser cardroom for two to six people playing no-limit Texas Hold'em.
+A browser cardroom for two to ten people playing no-limit Texas Hold'em.
 Each seat starts with 1,000 play chips.
 The blinds are 5 and 10 chips, and anyone with the table code can watch.
 Foldem uses the [Poker TDA rules][tda] for betting and showdowns.

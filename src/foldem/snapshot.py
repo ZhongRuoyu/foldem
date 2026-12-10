@@ -123,7 +123,9 @@ def restore_table(table: Table, state: dict[str, Any]) -> None:
   hand = _restore_hand(state["hand"])
   players = {p.player.id: p.player for p in hand.lineup}
   players.update((p["id"], Player(**p)) for p in state["waiting"])
-  table.seats = [players[key] if key else None for key in state["seats"]]
+  # Keep the table's current capacity when fewer positions were saved.
+  for index, key in enumerate(state["seats"]):
+    table.seats[index] = players[key] if key else None
   table.hand = hand
   table.small_blind = state["small_blind"]
   table.big_blind = state["big_blind"]

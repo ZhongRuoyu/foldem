@@ -153,13 +153,14 @@ def test_seats_have_unique_names_and_reuse_vacancies() -> None:
   first = table.join("  Ava  ", player_id="ava")
   with pytest.raises(ValueError, match="nickname is already in use"):
     table.join("aVA", player_id="duplicate")
-  capacity = 6
+  capacity = 10
+  assert table.view()["seat_count"] == capacity
   others = [table.join(str(i), player_id=str(i)) for i in range(capacity - 1)]
   players = table.view()["players"]
   assert players[0]["nickname"] == "Ava"
   assert [p["stack"] for p in players] == [1000] * capacity
   assert len({p["id"] for p in players}) == capacity
-  with pytest.raises(ValueError, match="All six seats are taken"):
+  with pytest.raises(ValueError, match="All seats are taken"):
     table.join("No room", player_id="overflow")
 
   table.leave(first, now=0)

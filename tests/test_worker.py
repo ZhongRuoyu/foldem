@@ -23,7 +23,7 @@ from foldem.room import (
   UNUSED_TABLE_TIMEOUT,
   CloseCode,
 )
-from foldem.table import BUY_IN
+from foldem.table import BUY_IN, SEATS
 
 from .worker_runtime import (
   TABLE_CODE,
@@ -84,6 +84,38 @@ def test_creation_collision_preserves_seat_and_deadline(
   table.storage.setAlarm.assert_awaited_with(deadline)
   result = table.fetch(resumed, token=token)
   assert [p["nickname"] for p in json.loads(result.body)["players"]] == ["Lynn"]
+
+
+def test_six_seat_snapshot_restores_into_the_current_table(
+  table: SimpleNamespace,
+) -> None:
+  obj = create(table)
+  old_capacity = 6
+  tokens = [sit(table, obj, str(i)) for i in range(old_capacity)]
+  for token in tokens:
+    ready = table.fetch(
+      obj, "/ready", "POST", data={"turn": 0, "command_id": 0}, token=token
+    )
+    assert ready.status == HTTPStatus.OK
+  before = json.loads(table.fetch(obj, token=tokens[0]).body)
+  assert before["phase"] == "preflop"
+
+  rows = table.storage.sql.exec("SELECT value FROM room WHERE key = 'table'")
+  saved = json.loads(rows.toArray()[0].value)
+  saved["seats"] = saved["seats"][:old_capacity]
+  table.storage.sql.exec(
+    "UPDATE room SET value = ? WHERE key = 'table'", json.dumps(saved)
+  )
+
+  restored = table.wake()
+  assert json.loads(table.fetch(restored, token=tokens[0]).body) == before
+  for i in range(old_capacity, SEATS):
+    sit(table, restored, str(i))
+  view = json.loads(table.fetch(table.wake(), token=tokens[0]).body)
+  assert view["seat_count"] == SEATS
+  assert [p["seat"] for p in view["players"]] == list(range(SEATS))
+  assert view["players"][:old_capacity] == before["players"]
+  assert (view["actor"], view["turn"]) == (before["actor"], before["turn"])
 
 
 def test_room_releases_its_reservation_after_the_last_seat_expires(

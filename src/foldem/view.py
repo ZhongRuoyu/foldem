@@ -136,6 +136,7 @@ def table_view(table: Table, player_id: str | None = None) -> dict[str, Any]:
       and (hand.phase is not Phase.FINISHED or p.player.id in hand.tabled)
     ],
     "pot": sum(p.committed for p in hand.lineup),
+    "seat_count": len(table.seats),
     "players": players,
     "dealer": hand.dealer,
     "dealer_seat": hand.button,

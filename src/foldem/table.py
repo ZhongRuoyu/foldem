@@ -13,7 +13,7 @@ from .view import PlayerStatus, table_view
 
 __all__ = ["BUY_IN", "SEATS", "PlayerStatus", "Table"]
 
-SEATS = 6
+SEATS = 10
 BUY_IN = 1000
 _MAX_NICKNAME_LENGTH = 20
 _Deck = Sequence[str] | Callable[[], Sequence[str]]
@@ -110,7 +110,7 @@ class Table:
       msg = "That nickname is already in use."
       raise ValueError(msg)
     if None not in self.seats:
-      msg = "All six seats are taken."
+      msg = "All seats are taken."
       raise ValueError(msg)
     if (
       not isinstance(player_id, str)

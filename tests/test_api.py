@@ -17,6 +17,7 @@ import pytest
 from foldem import create_app
 from foldem.hand import BIG_BLIND
 from foldem.room import MAX_BODY_BYTES
+from foldem.table import SEATS
 
 from . import worker_runtime
 
@@ -108,6 +109,7 @@ def test_table_view_is_served_at_the_table_url(api: _Api) -> None:
   status, view = api("", None, None)
   assert status == HTTPStatus.OK
   assert view["players"] == []
+  assert view["seat_count"] == SEATS
   assert view["revision"] == 0
   assert "command_id" not in view
   assert api("", {}, None)[0] == HTTPStatus.METHOD_NOT_ALLOWED
