@@ -193,7 +193,9 @@ function paintSeats(table) {
   const indices = clockwise.filter((i) =>
     bySeat.has(i) || i === table?.dealer_seat);
   if (indices.length < minVisibleSeats) {
+    // The server assigns new players to the lowest-numbered vacant seat.
     const open = clockwise.filter((i) => !indices.includes(i));
+    open.sort((a, b) => a - b);
     indices.push(...open.slice(0, minVisibleSeats - indices.length));
   }
 
