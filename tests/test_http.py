@@ -10,6 +10,8 @@ import json
 import re
 from contextlib import ExitStack, contextmanager
 from http import HTTPStatus
+from itertools import takewhile
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -126,6 +128,28 @@ def test_static_client_and_api_errors_have_response_headers(
     assert response.headers["Cache-Control"] == "no-store"
     assert response.headers["Referrer-Policy"] == "no-referrer"
     assert response.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_native_and_cloudflare_clients_share_the_content_security_policy(
+  client: TestClient,
+) -> None:
+  policy = client.get("/").headers["Content-Security-Policy"]
+  assert set(policy.split("; ")) == {
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self'",
+    "connect-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  }
+  # Cloudflare serves the HTML directly, bypassing the Worker.
+  headers = Path(server.__file__).with_name("static") / "_headers"
+  lines = headers.read_text(encoding="ascii").splitlines()
+  block = lines[lines.index("/*") + 1 :]
+  rule = takewhile(lambda line: line.startswith(" "), block)
+  assert f"  Content-Security-Policy: {policy}" in rule
 
 
 def test_head_and_options_follow_the_operations_method(

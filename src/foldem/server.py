@@ -231,7 +231,7 @@ class _LiveRoom(Room):
 
 
 def _response_headers(app: ASGIApp) -> ASGIApp:
-  """Apply the shared cache and privacy headers to all HTTP responses."""
+  """Apply the shared cache and security headers to all HTTP responses."""
 
   async def handle(scope: Scope, receive: Receive, send: Send) -> None:
     async def send_with_headers(message: Message) -> None:

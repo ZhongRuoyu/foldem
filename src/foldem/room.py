@@ -35,6 +35,17 @@ TABLE_NOT_FOUND = "Table not found. Check the eight-digit code."
 NO_TABLE_CODE = "Could not allocate a table code. Please try again."
 RESPONSE_HEADERS = {
   "Cache-Control": "no-store",
+  # Cloudflare serves the browser client separately with static/_headers.
+  "Content-Security-Policy": (
+    "default-src 'none'; "
+    "script-src 'self'; "
+    "style-src 'self'; "
+    "img-src 'self'; "
+    "connect-src 'self'; "
+    "base-uri 'none'; "
+    "form-action 'none'; "
+    "frame-ancestors 'none'"
+  ),
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
 }
