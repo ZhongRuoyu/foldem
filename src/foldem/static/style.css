@@ -1,11 +1,45 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   font: 16px/1.5 system-ui, sans-serif;
   color: #202c26;
   background: #f7f7f1;
-  --green: #144b37;
+  --brand: #183c2c;
+  --eyebrow: #566a55;
   --ink-muted: #59645c;
+  --ink-strong: #26382d;
+  --panel: #fffffa;
   --line: #d8dcd2;
+  --control: #fff;
+  --control-line: #c7cec3;
+  --control-hover: #eef2ea;
+  --green: #144b37;
+  --green-hover: #103c2c;
+  --on-green: #fffef2;
+  --focus: #aa6a25;
+  --all-in: #83452b;
+  --error: #9b361b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #edf2e9;
+    background: #151515;
+    --brand: #d9ebdc;
+    --eyebrow: #a0c5a5;
+    --ink-muted: #b0beb3;
+    --ink-strong: #edf2e9;
+    --panel: #232323;
+    --line: #444;
+    --control: #1c1c1c;
+    --control-line: #777;
+    --control-hover: #393939;
+    --green: #91d7ad;
+    --green-hover: #abe6c1;
+    --on-green: #102c20;
+    --focus: #efba70;
+    --all-in: #ffbb8e;
+    --error: #ff9885;
+  }
+  input::placeholder { color: var(--ink-muted); }
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -22,13 +56,13 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .6; cursor: default; }
 button:focus-visible, input:focus-visible {
-  outline: 3px solid #aa6a25;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 button, input {
-  border: 1px solid #c7cec3;
+  border: 1px solid var(--control-line);
   border-radius: 7px;
-  background: #fff;
+  background: var(--control);
   color: inherit;
 }
 button {
@@ -36,7 +70,7 @@ button {
   font-size: .9rem;
   font-weight: 650;
 }
-button:hover:enabled { background: #eef2ea; }
+button:hover:enabled { background: var(--control-hover); }
 input { padding: 10px 12px; width: 100%; min-width: 0; }
 label {
   display: block;
@@ -65,7 +99,7 @@ h1, h2, .brand {
   display: flex;
   align-items: center;
 }
-.brand { gap: 11px; font-size: 1.72rem; color: #183c2c; }
+.brand { gap: 11px; font-size: 1.72rem; color: var(--brand); }
 .quiet { background: transparent; border: none; gap: 7px; }
 .help-icon {
   border: 1.5px solid currentColor;
@@ -82,7 +116,7 @@ h1, h2, .brand {
   letter-spacing: .16em;
   text-transform: uppercase;
 }
-.eyebrow { gap: 8px; color: #566a55; }
+.eyebrow { gap: 8px; color: var(--eyebrow); }
 h1 { font-size: clamp(2.6rem, 5vw, 3.85rem); margin: 8px 0; }
 .subtitle, .muted, .seat-fact, .table-facts { color: var(--ink-muted); }
 .subtitle { font-size: 1rem; }
@@ -387,7 +421,7 @@ main:has(.choosing) { max-width: 440px; }
 .small-chip { width: 12px; height: 12px; }
 .panel, dialog {
   border-radius: 14px;
-  background: #fffffa;
+  background: var(--panel);
   border: 1px solid var(--line);
   padding: 25px;
 }
@@ -419,9 +453,9 @@ main:has(.choosing) { max-width: 440px; }
   width: 100%;
   background: var(--green);
   border: 1px solid var(--green);
-  color: #fffef2;
+  color: var(--on-green);
 }
-.primary:hover:enabled { background: #103c2c; }
+.primary:hover:enabled { background: var(--green-hover); }
 .seat-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .seat-actions > button { flex: 1 1 auto; width: auto; }
 #join, #ready { justify-content: space-between; }
@@ -438,7 +472,10 @@ main:has(.choosing) { max-width: 440px; }
   gap: 6px;
 }
 .table-facts > div + div { margin-top: 6px; }
-.table-facts strong, .seat-fact strong { color: #26382d; font-weight: 650; }
+.table-facts strong, .seat-fact strong {
+  color: var(--ink-strong);
+  font-weight: 650;
+}
 .seat-fact { align-items: center; font-size: .85rem; }
 .player-hand {
   display: flex;
@@ -504,12 +541,16 @@ main:has(.choosing) { max-width: 440px; }
 }
 .all-in {
   inline-size: fit-content;
-  color: #83452b;
+  color: var(--all-in);
 }
-.error { color: #9b361b; margin-top: 12px; }
+.error { color: var(--error); margin-top: 12px; }
 .recap { margin-bottom: 28px; }
 dialog { width: min(440px, calc(100% - 32px)); }
 dialog::backdrop { background: #0c261dc4; }
+@media (prefers-color-scheme: dark) {
+  dialog { color: inherit; }
+  dialog::backdrop { background: #0b0b0bc4; }
+}
 /* A dialog heading may receive initial focus so reading starts at the top. */
 dialog :is(h1, h2, h3, h4, h5, h6)[autofocus]:focus { outline: none; }
 dialog p:not(.eyebrow) { margin: 14px 0; font-size: .92rem; }
@@ -571,7 +612,7 @@ dialog button { margin-top: 6px; }
     padding: 9px 12px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fffffa;
+    background: var(--panel);
   }
   .table-panel:not([hidden]) + .panel > .panel-content {
     position: sticky;
